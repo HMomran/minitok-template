@@ -14,6 +14,7 @@ to stderr and exit with status 1.
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from .automata import ScanError, build_token_dfa, scan
 from .spec import SpecError, load_spec
@@ -27,12 +28,12 @@ def main(argv: list[str] | None = None) -> int:
 
     spec_path, input_path = argv[1], argv[2]
     try:
-        spec = load_spec(spec_path)
+        spec = load_spec(Path(spec_path))
         dfa = build_token_dfa(spec)
-        with open(input_path, encoding="utf-8") as fh:
+        with open(input_path, encoding="utf-8", newline="") as fh:
             text = fh.read()
         tokens = scan(dfa, spec, text)
-    except (SpecError, OSError) as exc:
+    except (SpecError, OSError, UnicodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     except ScanError as exc:

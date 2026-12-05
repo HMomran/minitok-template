@@ -5,3 +5,8 @@ venv/
 .pytest_cache/
 grading/.last_run.txt
 .DS_Store
+
+.venv/
+.venv311/
+__pycache__/
+*.pyc

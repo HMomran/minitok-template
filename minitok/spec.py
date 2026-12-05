@@ -7,8 +7,8 @@ A token specification is a JSON object:
     {"name": "WS",    "regex": "( |\t|\n)*",        "skip": true},
     {"name": "FLOAT", "regex": "<digit>*.<digit>*", "skip": false},
     {"name": "INT",   "regex": "<digit>*",          "skip": false},
-    {"name": "IDENT", "regex": "<letter>(<letter>|<digit>|_)*", "skip": false},
-    {"name": "OP",    "regex": "==|=|\+|-|\*|/|<|>", "skip": false}
+    {"name": "IDENT", "regex": "<letter>|<letter>(<letter>|<digit>|_)*", "skip": false},
+    {"name": "OP",    "regex": "==|=|\\+|-|\\*|/|<|>", "skip": false}
   ]
 }
 
@@ -72,5 +72,49 @@ def load_spec(source: str | Path) -> TokenSpec:
     Returns a TokenSpec preserving the declared order (order defines
     priority for maximal-munch tie-breaking: earlier = higher priority).
     """
-    # TODO(PART A1): implement
-    raise NotImplementedError("load_spec is not implemented yet (Part A1)")
+    from .regex_compiler import RegexSyntaxError, parse
+
+    try:
+        if isinstance(source, str) and source.lstrip().startswith(("{", "[")):
+            try:
+                data = json.loads(source)
+            except json.JSONDecodeError as inline_error:
+                # A filename can also begin with an opening brace or bracket.
+                try:
+                    contents = Path(source).read_text(encoding="utf-8")
+                except (OSError, ValueError):
+                    raise inline_error from None
+                data = json.loads(contents)
+        else:
+            data = json.loads(Path(source).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SpecError(f"cannot read token specification: {exc}") from exc
+
+    entries = data.get("tokens") if isinstance(data, dict) else None
+    if not isinstance(entries, list) or not entries:
+        raise SpecError("'tokens' must be a non-empty list")
+
+    spec = TokenSpec()
+    names = set()
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise SpecError(f"token {index} must be an object")
+        name = entry.get("name")
+        regex = entry.get("regex")
+        skip = entry.get("skip", False)
+        if not isinstance(name, str) or not name.strip():
+            raise SpecError(f"token {index} needs a non-empty name")
+        if name in names:
+            raise SpecError(f"duplicate token name {name!r}")
+        if not isinstance(regex, str) or not regex:
+            raise SpecError(f"token {name!r} needs a non-empty regex")
+        if not isinstance(skip, bool):
+            raise SpecError(f"token {name!r} must have a boolean 'skip'")
+        try:
+            # The grammar has no empty atom or zero-occurrence operator.
+            parse(regex)
+        except (RegexSyntaxError, RecursionError) as exc:
+            raise SpecError(f"token {name!r}: {exc}") from exc
+        names.add(name)
+        spec.tokens.append(TokenClass(name, regex, skip))
+    return spec

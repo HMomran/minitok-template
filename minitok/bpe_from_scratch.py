@@ -21,17 +21,43 @@ Autograded by tests/test_bpe_bonus.py. Keep the exact signatures above.
 
 from __future__ import annotations
 
+from collections import Counter
+
+
+def _merge(tokens: list[str], pair: tuple[str, str]) -> list[str]:
+    merged = []
+    position = 0
+    left, right = pair
+    while position < len(tokens):
+        if (tokens[position] == left and position + 1 < len(tokens)
+                and tokens[position + 1] == right):
+            merged.append(left + right)
+            position += 2
+        else:
+            merged.append(tokens[position])
+            position += 1
+    return merged
+
 
 def train_bpe(corpus: str, num_merges: int) -> list[tuple[str, str]]:
-    # TODO(BONUS): implement
-    raise NotImplementedError("train_bpe is not implemented yet (bonus)")
+    tokens = list(corpus)
+    merges = []
+    for _ in range(num_merges):
+        counts = Counter(zip(tokens, tokens[1:]))
+        if not counts:
+            break
+        pair = min(counts, key=lambda pair: (-counts[pair], pair))
+        merges.append(pair)
+        tokens = _merge(tokens, pair)
+    return merges
 
 
 def encode(text: str, merges: list[tuple[str, str]]) -> list[str]:
-    # TODO(BONUS): implement
-    raise NotImplementedError("encode is not implemented yet (bonus)")
+    tokens = list(text)
+    for pair in merges:
+        tokens = _merge(tokens, pair)
+    return tokens
 
 
 def decode(tokens: list[str]) -> str:
-    # TODO(BONUS): implement
-    raise NotImplementedError("decode is not implemented yet (bonus)")
+    return "".join(tokens)

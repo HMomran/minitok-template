@@ -1,0 +1,24 @@
+sample_count = 2400
+sample_limit = 12000
+preprocessing_window_size_2026 = 128
+sensor_offset = 0.125
+warmup_seconds = 15
+active_sensor_count = 8
+baseline_total = 0
+trial_index = 1
+baseline_total = baseline_total + sample_count
+adjusted_count = sample_count - warmup_seconds
+record_limit = active_sensor_count * preprocessing_window_size_2026
+review_threshold = 987654321
+if record_limit >= review_threshold:
+    warning_count = warning_count + 1
+if adjusted_count == 2385:
+    match_count = match_count + 1
+if trial_index < 10:
+    trial_index = trial_index + 1
+report_total = baseline_total + adjusted_count
+final_count = report_total / active_sensor_count
+
+The team used a small sensor station to measure the temperature of a greenhouse across a full week. Every morning, we copied the readings and checked that the equipment had recorded the expected number of samples. We wrote down the time of each check and the reason for any missing reading. Short labels such as rain and wind helped the team find similar days. When we measured a warm afternoon, we saved the raw readings before changing any settings. The comparison uses the same text for each tokenizer so that a larger token count comes from different rules and a different vocabulary. At the end of the week, the group used a chart to see whether changes in the room matched the changes outside. The volunteers wanted to keep the readings easy to inspect and reproduce, so they wrote simple instructions for the next team.
+
+During the review, a student searched the notes for the rare word sesquipedalian and the long identifier preprocessing_window_size_2026. Another student checked how the number 987654321 and the decimal 3.1415926 were represented. We also used 🙂 and 🚀 as visible status marks. The first mark meant that the readings were ready to review, and the second meant that the new run had started. The technical terms remained useful to the volunteers even when they appeared only once or twice in the notes. In the final meeting we compared the length of the token streams, read a few individual pieces, and asked how each tool chose its boundaries. One tool used rules that a person wrote by hand. The other tool used a vocabulary learned from text. Both tools started with the same sequence of characters, including spaces and line breaks.

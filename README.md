@@ -95,6 +95,42 @@ this part** (a separate script/notebook, e.g. `partb/compare.py`).
    hand-written lexer-level tokens; BPE ↔ learned subword tokens; why both are
    "finite-state-flavored" but only one is a finite automaton.*
 
+## Run locally
+
+From the repository root, use Python 3.11 as in the classroom workflow:
+
+```sh
+python -m minitok tokenize examples/tokens.json examples/sample.mini
+python -m unittest discover -s tests -v
+python -m grading.run_tests
+```
+
+Part A and the scratch BPE need only Python. To reproduce the measurements
+in [report.pdf](report.pdf), install the Part B dependency and run:
+
+```sh
+python -m pip install -r requirements.txt
+python -m partb.compare
+```
+
+The first Part B run downloads the public `cl100k_base` vocabulary.
+
+The unchanged template tests contain conflicting expectations. Two suites
+use invalid JSON escapes for operators. Their identifier pattern also
+requires a suffix even though the CLI test uses a single-letter identifier.
+The nested-regex test expects zero repeats where the assignment specifies
+one or more, and the scanner test for `9lives` expects an error where
+maximal munch finds two valid tokens. The grader can also misreport passing
+tests as errors because it reads test IDs after unittest has cleared the
+suite. Direct unittest output shows the individual test results.
+
+## Tools used
+
+OpenAI Codex inspected the repository, implemented Parts A and B and the
+scratch BPE bonus, debugged and tested them, and drafted the report and
+documentation. The student reported explicit instructor approval covering
+implementation, debugging, testing, and documentation for this project.
+
 ## Bonus — BPE from scratch (+2% course total)
 Implement `train_bpe` / `encode` / `decode` in `minitok/bpe_from_scratch.py`
 **using only the standard library**. All tests in `tests/test_bpe_bonus.py`
