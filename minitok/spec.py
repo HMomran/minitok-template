@@ -41,6 +41,10 @@ class SpecError(ValueError):
     """Raised when a token specification is invalid."""
 
 
+def _reject_json_constant(constant: str) -> None:
+    raise ValueError(f"invalid JSON constant {constant!r}")
+
+
 @dataclass
 class TokenClass:
     name: str
@@ -77,16 +81,19 @@ def load_spec(source: str | Path) -> TokenSpec:
     try:
         if isinstance(source, str) and source.lstrip().startswith(("{", "[")):
             try:
-                data = json.loads(source)
+                data = json.loads(source, parse_constant=_reject_json_constant)
             except json.JSONDecodeError as inline_error:
                 # A filename can also begin with an opening brace or bracket.
                 try:
                     contents = Path(source).read_text(encoding="utf-8")
                 except (OSError, ValueError):
                     raise inline_error from None
-                data = json.loads(contents)
+                data = json.loads(contents, parse_constant=_reject_json_constant)
         else:
-            data = json.loads(Path(source).read_text(encoding="utf-8"))
+            contents = Path(source).read_text(encoding="utf-8")
+            data = json.loads(contents, parse_constant=_reject_json_constant)
+    except RecursionError as exc:
+        raise SpecError("token specification JSON is nested too deeply") from exc
     except (OSError, ValueError) as exc:
         raise SpecError(f"cannot read token specification: {exc}") from exc
 
