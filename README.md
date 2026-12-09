@@ -14,7 +14,9 @@ production BPE tokenizer.
 
 ## How grading works (fork → push → autograde)
 
-1. **Fork** this repository (keep it public so Actions can run).
+1. **Fork** this repository (keep it public so Actions can run). GitHub
+   disables workflows on forks by default: open your fork's **Actions** tab
+   and click **"I understand my workflows, go ahead and enable them"**.
 2. **Clone your fork** and implement the `TODO`s in `minitok/`.
 3. **Push.** GitHub Actions runs the canonical test suite on every push and
    posts your autograded score to the workflow-run summary (Actions tab).
@@ -61,7 +63,8 @@ A spec is JSON: an ordered list of token classes `{name, regex, skip}`.
 helpful message on any violation. **Order matters**: it defines priority.
 
 ### A2. Regex → NFA (`minitok/regex_compiler.py`, 20 pts)
-Support: literals (with `\` escapes for operator characters), the shorthand
+Support: literals (`\` followed by any character makes it a literal, e.g.
+`\*`, `\(`, `\+`), the shorthand
 classes `<letter>` and `<digit>`, union `|`, concatenation, grouping `( )`,
 and postfix `*`. **In this spec, `*` means one-or-more** (a⁺): tokens must be
 non-empty. Parse with precedence `* > concat > |`, then compile via
@@ -119,15 +122,6 @@ python -m partb.compare
 ```
 
 The first Part B run downloads the public `cl100k_base` vocabulary.
-
-The unchanged template tests contain conflicting expectations. Two suites
-use invalid JSON escapes for operators. Their identifier pattern also
-requires a suffix even though the CLI test uses a single-letter identifier.
-The nested-regex test expects zero repeats where the assignment specifies
-one or more, and the scanner test for `9lives` expects an error where
-maximal munch finds two valid tokens. The grader can also misreport passing
-tests as errors because it reads test IDs after unittest has cleared the
-suite. Direct unittest output shows the individual test results.
 
 ## Tools used
 

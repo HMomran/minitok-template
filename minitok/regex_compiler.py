@@ -7,7 +7,8 @@ Grammar you must support (see spec.py for the surface syntax):
     star    := atom '*'*
     atom    := LITERAL | CLASS | '(' union ')'
     CLASS   := '<letter>' | '<digit>'
-    LITERAL := alnum | escaped operator char | space | '_' | '.' etc.
+    LITERAL := any non-operator char | backslash followed by any char
+               (operators: | * ( ) and backslash; see spec.py for '<')
 
 Design guidance:
   - Parse to an AST (or postfix) with correct precedence (* > concat > |).
@@ -26,7 +27,7 @@ from dataclasses import dataclass, field
 from .automata import EPS, NFA
 
 _CLASSES = {"letter": string.ascii_letters, "digit": string.digits}
-_CLASS_SYNTAX = re.compile(r"<([A-Za-z_][A-Za-z_0-9]*)>")
+_CLASS_SYNTAX = re.compile(r"<([A-Za-z]+)>")
 
 
 class RegexSyntaxError(ValueError):
@@ -73,8 +74,7 @@ def parse(regex: str) -> _Node:
             take()
             return group
         if character == "\\":
-            escaped = peek()
-            if escaped is None or escaped not in string.punctuation:
+            if peek() is None:
                 raise RegexSyntaxError(f"invalid escape at position {position - 1}")
             character = take()
         elif character == "*":
